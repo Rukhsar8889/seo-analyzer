@@ -1,0 +1,27 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  url: MyString
+  title: MyString
+  meta_description: MyString
+  h1_count: 1
+  h2_count: 1
+  images_count: 1
+  images_without_alt: 1
+  word_count: 1
+  load_time: 1.5
+  seo_score: 1
+  recommendations: MyText
+
+two:
+  url: MyString
+  title: MyString
+  meta_description: MyString
+  h1_count: 1
+  h2_count: 1
+  images_count: 1
+  images_without_alt: 1
+  word_count: 1
+  load_time: 1.5
+  seo_score: 1
+  recommendations: MyText

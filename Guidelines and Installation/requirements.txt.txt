@@ -1,0 +1,40 @@
+Here are the remaining direct terminal guidelines to initialize your backend dependencies using this exact configuration layout:
+
+1. Lock Down the Bundle
+Run the package utility to evaluate versions, assemble dependencies, and generate your strict Gemfile.lock snapshot:
+
+bundle install
+
+2. Prepare Your Database Ecosystem
+Verify that your PostgreSQL local service engine is actively running on your system, and execute the creation workflow:
+
+rails db:create
+
+3. Generate Database Schemas for Auth
+Your AuthController refers to a User model containing a secure password attribute framework (user.authenticate). Before starting your development runtime server, generate your database migration blueprint to add the structural framework:
+# Generate the core migration blueprint for your user table schema
+rails g model User name:string email:string:uniq password_digest:string
+
+# Commit changes to your database engine configuration setup
+rails db:migrate
+
+4. Enable Bcrypt Secure Passwords
+Open your freshly generated file at app/models/user.rb and add the helper macro logic so that it natively interfaces with the bcrypt hashing module:
+
+Ruby
+class User < ApplicationRecord
+  has_secure_password
+
+  validates :email, presence: true, uniqueness: true
+  validates :name, presence: true
+end
+
+5. Boot the Rails API Engine
+With your operational environment dependencies explicitly satisfied, start your local Puma thread server:
+
+rails server
+_______________________________________________________________________________________________________________________________________
+
+
+
+

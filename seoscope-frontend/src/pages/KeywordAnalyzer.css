@@ -1,0 +1,113 @@
+.search-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.summary-item {
+  background: white;
+  border: 2px solid #e9ecef;
+  padding: 1.5rem;
+  border-radius: 8px;
+  text-align: center;
+}
+
+.summary-label {
+  font-size: 0.85rem;
+  color: #999;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 0.5rem;
+}
+
+.summary-value {
+  font-size: 1.75rem;
+  font-weight: bold;
+  color: #667eea;
+}
+
+.keywords-table-wrapper {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  padding: 1.5rem;
+  overflow-x: auto;
+}
+
+.keywords-table-wrapper h3 {
+  margin-bottom: 1rem;
+  color: #333;
+}
+
+.keywords-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.keywords-table thead {
+  background: #f8f9fa;
+  border-bottom: 2px solid #e9ecef;
+}
+
+.keywords-table th {
+  padding: 1rem;
+  text-align: left;
+  font-weight: 600;
+  color: #666;
+  text-transform: uppercase;
+  font-size: 0.85rem;
+}
+
+.keywords-table td {
+  padding: 1rem;
+  border-bottom: 1px solid #e9ecef;
+  color: #333;
+}
+
+.keywords-table tbody tr:hover {
+  background: #f8f9fa;
+}
+
+.keyword-cell {
+  font-weight: 600;
+  color: #667eea;
+}
+
+.difficulty-badge {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.difficulty-badge.easy {
+  background: #c8e6c9;
+  color: #2e7d32;
+}
+
+.difficulty-badge.medium {
+  background: #ffe0b2;
+  color: #e65100;
+}
+
+.difficulty-badge.hard {
+  background: #ffcdd2;
+  color: #c62828;
+}
+
+@media (max-width: 768px) {
+  .keywords-table-wrapper {
+    padding: 1rem;
+  }
+
+  .keywords-table {
+    font-size: 0.9rem;
+  }
+
+  .keywords-table th,
+  .keywords-table td {
+    padding: 0.75rem;
+  }
+}
