@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { apiRequest } from '../lib/api'
 import { Link } from 'react-router-dom'
-import { BarChart3, TrendingUp, LinkIcon, Search, ArrowRight, Loader } from 'lucide-react'
+import { BarChart3, TrendingUp, LinkIcon, Search, ArrowRight, Loader, FileText } from 'lucide-react'
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
 import './Dashboard.css'
 
@@ -57,6 +57,7 @@ export default function Dashboard({ token }) {
         <ActionCard icon={<TrendingUp size={24} />} title="Keyword Ideas" description="Discover autocomplete suggestions" link="/keywords" />
         <ActionCard icon={<LinkIcon size={24} />} title="Link Explorer" description="Inspect homepage links" link="/backlinks" />
         <ActionCard icon={<BarChart3 size={24} />} title="Competitor Comparison" description="Compare on-page signals" link="/competitor" />
+        <ActionCard icon={<FileText size={24} />} title="Content Studio" description="Create briefs, outlines, and article drafts" link="/content" />
       </div>
     </div>
     <div className="recent-projects">
