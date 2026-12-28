@@ -1,6 +1,13 @@
 module Api
   module V1
     class SeoController < ApplicationController
+      before_action :authenticate_user!
+
+      def audits
+        records = Audit.where(user: @current_user).order(created_at: :desc).limit(100)
+        render json: records
+      end
+
       def analyze
         url = params[:url]
         return render json: { error: "URL is required" }, status: :bad_request if url.blank?
