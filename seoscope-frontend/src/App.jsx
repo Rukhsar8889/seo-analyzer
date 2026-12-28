@@ -9,6 +9,7 @@ import SiteAuditor from './pages/SiteAuditor'
 import KeywordAnalyzer from './pages/KeywordAnalyzer'
 import BacklinkChecker from './pages/BacklinkChecker'
 import CompetitorComparison from './pages/CompetitorComparison'
+import ContentStudio from './pages/ContentStudio'
 import Login from './pages/Login'
 import Register from './pages/Register'
 
@@ -46,6 +47,7 @@ function App() {
           <Route path="/keywords" element={token ? <KeywordAnalyzer token={token} /> : <Navigate to="/login" />} />
           <Route path="/backlinks" element={token ? <BacklinkChecker token={token} /> : <Navigate to="/login" />} />
           <Route path="/competitor" element={token ? <CompetitorComparison token={token} /> : <Navigate to="/login" />} />
+          <Route path="/content" element={token ? <ContentStudio /> : <Navigate to="/login" />} />
         </Routes>
       </div>
     </Router>
