@@ -1,6 +1,5 @@
 class ActivityLog < ApplicationRecord
   belongs_to :user, optional: true
-  serialize :metadata, coder: JSON
   
   validates :action, presence: true
   validates :entity_type, presence: true
