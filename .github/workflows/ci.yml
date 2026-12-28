@@ -1,0 +1,55 @@
+name: Project CI
+
+on:
+  pull_request:
+  push:
+    branches: [main, master]
+
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: seoscope-frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: seoscope-frontend/package-lock.json
+      - run: npm ci
+      - run: npm run build
+
+  rails-api:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: seo-analyzer-api
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: seo_analyzer_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '4.0.5'
+          bundler-cache: true
+          working-directory: seo-analyzer-api
+      - run: bundle exec rails db:test:prepare test
+        env:
+          RAILS_ENV: test
+          DB_HOST: 127.0.0.1
+          DB_USERNAME: postgres
+          DB_PASSWORD: postgres

@@ -1,5 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom'
-import { Menu, X, LogOut, ChevronLeft, ChevronRight, Home, LayoutDashboard, Search, Key, Link2, Users } from 'lucide-react'
+import { Menu, X, LogOut, ChevronLeft, ChevronRight, Home, LayoutDashboard, Search, Key, Link2, Users, FileText } from 'lucide-react'
 import { useState } from 'react'
 import './Navbar.css'
 
@@ -76,13 +76,19 @@ export default function Navbar({ isLoggedIn, onLogout, onCollapseChange }) {
               <li className="nav-item">
                 <Link to="/backlinks" className="nav-link" onClick={() => setIsOpen(false)}>
                   <Link2 size={20} />
-                  <span>Backlinks</span>
+                  <span>Link Explorer</span>
                 </Link>
               </li>
               <li className="nav-item">
                 <Link to="/competitor" className="nav-link" onClick={() => setIsOpen(false)}>
                   <Users size={20} />
                   <span>Competitors</span>
+                </Link>
+              </li>
+              <li className="nav-item">
+                <Link to="/content" className="nav-link" onClick={() => setIsOpen(false)}>
+                  <FileText size={20} />
+                  <span>Content Studio</span>
                 </Link>
               </li>
             </>

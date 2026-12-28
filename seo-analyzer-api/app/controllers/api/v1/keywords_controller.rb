@@ -1,68 +1,49 @@
 module Api
   module V1
     class KeywordsController < ApplicationController
+      before_action :authenticate_user!
+
+      SUPPORTED_COUNTRIES = %w[us uk in au ca de fr].freeze
+      MAX_KEYWORD_LENGTH = 120
+
       def analyze
-        keyword = params[:keyword]
-        country = params[:country] || 'us'
+        keyword = params[:keyword].to_s.strip
+        country = params[:country].to_s.downcase
+        country = "us" if country.blank?
 
         return render json: { error: "Keyword is required" }, status: :bad_request if keyword.blank?
+        return render json: { error: "Keyword must be #{MAX_KEYWORD_LENGTH} characters or fewer" }, status: :unprocessable_entity if keyword.length > MAX_KEYWORD_LENGTH
+        return render json: { error: "Unsupported country" }, status: :unprocessable_entity unless SUPPORTED_COUNTRIES.include?(country)
 
-        begin
-          # Securely fetch autocomplete recommendations from Google's public search engine
-          encoded_keyword = CGI.escape(keyword)
-          url = "http://suggestqueries.google.com/complete/search?client=chrome&hl=#{country}&q=#{encoded_keyword}"
-          
-          response = HTTParty.get(url, timeout: 5)
-          
-          if response.success?
-            # Google returns an array format: [query, [suggestions], [descriptions], ...]
-            parsed_data = JSON.parse(response.body)
-            suggestions = parsed_data[1] || []
-            
-            # Generate smart keyword metrics using math models based on text structures
-            related_keywords = suggestions.map do |suggestion|
-              # Calculate a simulated score using keyword length and keyword density parameters
-              difficulty = calculate_simulated_difficulty(suggestion)
-              volume = calculate_simulated_volume(suggestion)
-              
-              {
-                keyword: suggestion,
-                search_volume: volume,
-                difficulty: "#{difficulty}%",
-                cpc: "$#{(rand(0.5..4.5)).round(2)}"
-              }
-            end
+        response = HTTParty.get(
+          "https://suggestqueries.google.com/complete/search",
+          query: { client: "chrome", hl: country, q: keyword },
+          timeout: 5,
+          open_timeout: 3,
+          headers: { "Accept" => "application/json" }
+        )
 
-            render json: {
-              target_keyword: keyword,
-              country: country.upcase,
-              total_suggestions_found: related_keywords.length,
-              suggestions: related_keywords
-            }
-          else
-            render json: { error: "Failed to fetch keyword trends data from search engines" }, status: :bad_request
-          end
-
-        rescue => e
-          render json: { error: "Keyword analysis crashed: #{e.message}" }, status: :unprocessable_entity
+        unless response.success?
+          return render json: { error: "Keyword suggestions are temporarily unavailable" }, status: :bad_gateway
         end
-      end
 
-      private
+        parsed_data = JSON.parse(response.body)
+        suggestions = parsed_data[1].is_a?(Array) ? parsed_data[1] : []
+        related_keywords = suggestions.filter_map do |suggestion|
+          value = suggestion.to_s.strip
+          { keyword: value } if value.present?
+        end
 
-      # A smart formula to calculate simulated metrics based on keyword lengths
-      def calculate_simulated_difficulty(phrase)
-        words_count = phrase.split.length
-        # Longer phrases (long-tail keywords) are generally easier to rank for!
-        base_difficulty = words_count > 3 ? 25 : 65
-        (base_difficulty + rand(-10..10)).clamp(5, 95)
-      end
-
-      def calculate_simulated_volume(phrase)
-        words_count = phrase.split.length
-        # Shorter words get much higher simulated baseline traffic volumes
-        base_volume = words_count <= 2 ? 12000 : 850
-        (base_volume + rand(-200..5000)).clamp(50, 250000)
+        render json: {
+          target_keyword: keyword,
+          country: country.upcase,
+          total_suggestions_found: related_keywords.length,
+          data_source: "Google autocomplete suggestions",
+          metrics_available: false,
+          suggestions: related_keywords
+        }
+      rescue JSON::ParserError, HTTParty::Error, Timeout::Error, SocketError
+        render json: { error: "Keyword suggestions are temporarily unavailable" }, status: :bad_gateway
       end
     end
   end

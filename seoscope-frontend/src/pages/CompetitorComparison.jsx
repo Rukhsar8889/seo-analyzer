@@ -1,9 +1,7 @@
 import { useState } from 'react'
-import axios from 'axios'
+import { apiRequest } from '../lib/api'
 import { AlertCircle, Loader, Trophy } from 'lucide-react'
 import './CompetitorComparison.css'
-
-const API_BASE = 'http://localhost:3000/api/v1'
 
 export default function CompetitorComparison({ token }) {
   const [urlA, setUrlA] = useState('')
@@ -29,12 +27,7 @@ export default function CompetitorComparison({ token }) {
         cleanUrlB = 'https://' + cleanUrlB
       }
 
-      const response = await axios.post(`${API_BASE}/competitors/compare`, {
-        url_a: cleanUrlA,
-        url_b: cleanUrlB
-      }, {
-        headers: { Authorization: `Bearer ${token}` }
-      })
+      const response = await apiRequest('competitors', { method: 'POST', body: { url_a: cleanUrlA, url_b: cleanUrlB }, token })
 
       setResults(response.data)
     } catch (err) {
@@ -93,6 +86,7 @@ export default function CompetitorComparison({ token }) {
             </div>
           )}
 
+          <p className="text-muted">{results.score_note}</p>
           <div className="comparison-grid">
             <ComparisonCard
               url={results.comparison.site_a.url}

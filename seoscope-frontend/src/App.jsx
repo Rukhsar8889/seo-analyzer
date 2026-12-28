@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom'
 import './App.css'
+import { clearSession, getSavedSession, saveSession } from './lib/auth'
 import Navbar from './components/Navbar'
 import Landing from './pages/Landing'
 import Dashboard from './pages/Dashboard'
@@ -8,22 +9,30 @@ import SiteAuditor from './pages/SiteAuditor'
 import KeywordAnalyzer from './pages/KeywordAnalyzer'
 import BacklinkChecker from './pages/BacklinkChecker'
 import CompetitorComparison from './pages/CompetitorComparison'
+import ContentStudio from './pages/ContentStudio'
 import Login from './pages/Login'
 import Register from './pages/Register'
 
 function App() {
-  const [token, setToken] = useState(localStorage.getItem('token'))
+  const [session, setSession] = useState(() => getSavedSession())
+  const token = session?.access_token
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false)
 
   const handleLogout = () => {
-    localStorage.removeItem('token')
-    setToken(null)
+    clearSession()
+    setSession(null)
   }
 
-  const handleLogin = (newToken) => {
-    localStorage.setItem('token', newToken)
-    setToken(newToken)
+  const handleLogin = (newSession) => {
+    saveSession(newSession)
+    setSession(newSession)
   }
+
+  useEffect(() => {
+    const expire = () => setSession(null)
+    window.addEventListener('seoscope:auth-expired', expire)
+    return () => window.removeEventListener('seoscope:auth-expired', expire)
+  }, [])
 
   return (
     <Router>
@@ -38,6 +47,7 @@ function App() {
           <Route path="/keywords" element={token ? <KeywordAnalyzer token={token} /> : <Navigate to="/login" />} />
           <Route path="/backlinks" element={token ? <BacklinkChecker token={token} /> : <Navigate to="/login" />} />
           <Route path="/competitor" element={token ? <CompetitorComparison token={token} /> : <Navigate to="/login" />} />
+          <Route path="/content" element={token ? <ContentStudio /> : <Navigate to="/login" />} />
         </Routes>
       </div>
     </Router>

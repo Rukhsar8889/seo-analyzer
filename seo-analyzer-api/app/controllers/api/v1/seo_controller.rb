@@ -1,6 +1,13 @@
 module Api
   module V1
     class SeoController < ApplicationController
+      before_action :authenticate_user!
+
+      def audits
+        records = Audit.where(user: @current_user).order(created_at: :desc).limit(100)
+        render json: records
+      end
+
       def analyze
         url = params[:url]
         return render json: { error: "URL is required" }, status: :bad_request if url.blank?
@@ -11,7 +18,7 @@ module Api
           raise URI::InvalidURIError unless uri.is_a?(URI::HTTP) || uri.is_a?(URI::HTTPS)
           
           start_time = Time.now
-          response = HTTParty.get(url, timeout: 10, follow_redirects: true)
+          response = PublicHtmlFetcher.fetch(url, timeout: 10)
           load_time = (Time.now - start_time).round(2)
           
           # Validate response
@@ -49,14 +56,17 @@ module Api
           # Log the analysis activity
           log_analysis_activity(audit, url, score, load_time)
 
-          # Return the saved audit record back to your React app
-          render json: audit, status: :created
+          # Return the saved audit record and disclose what the score measures.
+          render json: audit.as_json.merge(scoring_note: "This is an on-page heuristic, not a Google ranking score. Response time measures the HTML fetch from this API host."), status: :created
 
-        rescue URI::InvalidURIError
-          render json: { error: "Invalid URL format" }, status: :bad_request
+        rescue PublicHtmlFetcher::UnsafeUrl => e
+          render json: { error: e.message }, status: :bad_request
+        rescue PublicHtmlFetcher::FetchError => e
+          log_analysis_error(url, e.message)
+          render json: { error: e.message }, status: :unprocessable_entity
         rescue => e
           log_analysis_error(url, e.message)
-          render json: { error: "Could not analyze URL: #{e.message}" }, status: :unprocessable_entity
+          render json: { error: "Could not analyze this website." }, status: :unprocessable_entity
         end
       end
 

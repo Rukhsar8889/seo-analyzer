@@ -1,10 +1,8 @@
 import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
-import axios from 'axios'
+import { signIn } from '../lib/auth'
 import { Mail, Lock, AlertCircle } from 'lucide-react'
 import './Auth.css'
-
-const API_BASE = 'http://localhost:3000/api/v1'
 
 export default function Login({ onLogin }) {
   const [email, setEmail] = useState('')
@@ -19,17 +17,14 @@ export default function Login({ onLogin }) {
     setLoading(true)
 
     try {
-      const response = await axios.post(`${API_BASE}/auth/login`, {
-        email,
-        password
-      })
+      const session = await signIn(email, password)
 
-      if (response.data.token) {
-        onLogin(response.data.token)
+      if (session?.access_token) {
+        onLogin(session)
         navigate('/dashboard')
       }
     } catch (err) {
-      setError(err.response?.data?.error || 'Login failed. Please try again.')
+      setError(err.message || 'Login failed. Please try again.')
     } finally {
       setLoading(false)
     }
