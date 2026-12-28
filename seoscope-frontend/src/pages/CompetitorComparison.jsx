@@ -93,6 +93,7 @@ export default function CompetitorComparison({ token }) {
             </div>
           )}
 
+          <p className="text-muted">{results.score_note}</p>
           <div className="comparison-grid">
             <ComparisonCard
               url={results.comparison.site_a.url}
