@@ -4,7 +4,7 @@ import axios from 'axios'
 import { Mail, Lock, AlertCircle } from 'lucide-react'
 import './Auth.css'
 
-const API_BASE = 'http://localhost:3000/api/v1'
+const API_BASE = import.meta.env.VITE_API_BASE_URL || '/api/v1'
 
 export default function Login({ onLogin }) {
   const [email, setEmail] = useState('')
