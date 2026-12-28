@@ -2,51 +2,45 @@ module Api
   module V1
     class BacklinksController < ApplicationController
       def check
-        domain = params[:domain]
-        
-        if domain.blank?
-          return render json: { error: "Domain parameter is required" }, status: :bad_request
-        end
-
-        # Clean up the domain name (remove http://, https://, and trailing slashes)
-        clean_domain = domain.gsub(%r{https?://}, "").gsub(%r{www\.}, "").split('/').first
+        domain = params[:domain].to_s.strip
+        return render json: { error: "Enter a website domain." }, status: :bad_request if domain.blank?
+        url = domain.match?(%r{\\Ahttps?://}i) ? domain : "https://#{domain}"
 
         begin
-          # Simulated metrics matching an industry standard free-tier backlink profile wrapper
-          total_backlinks = calculate_simulated_backlinks(clean_domain)
-          referring_domains = (total_backlinks * rand(0.15..0.35)).to_i.clamp(1, total_backlinks)
-          
-          dofollow_percentage = rand(65..85)
-          nofollow_percentage = 100 - dofollow_percentage
+          response = PublicHtmlFetcher.fetch(url, timeout: 10)
+          doc = Nokogiri::HTML(response.body)
+          host = URI.parse(url).host.downcase.sub(/\\Awww\\./, "")
+          links = doc.css("a[href]").filter_map do |anchor|
+            href = anchor["href"].to_s.strip
+            next if href.blank? || href.start_with?("#", "javascript:", "mailto:", "tel:")
+            absolute = URI.join(url, href).to_s rescue nil
+            next unless absolute
+            parsed = URI.parse(absolute)
+            next unless %w[http https].include?(parsed.scheme)
+            text = anchor.text.to_s.gsub(/\\s+/, " ").strip
+            internal = parsed.host.to_s.downcase.sub(/\\Awww\\./, "") == host
+            { url: absolute, anchor_text: text, type: internal ? "internal" : "external" }
+          rescue URI::InvalidURIError
+            next
+          end.uniq { |link| link[:url] }.first(100)
 
-          # Build a clean mock list of top authoritative websites linking back
-          top_links = [
-            { url: "https://github.com/trending", anchor_text: "open source project", authority: 95, type: "dofollow" },
-            { url: "https://medium.com/tech-topics", anchor_text: "developer portfolio", authority: 88, type: "dofollow" },
-            { url: "https://stackoverflow.com/questions", anchor_text: "site reference", authority: 92, type: "nofollow" },
-            { url: "https://dev.to/search", anchor_text: "useful tools tool", authority: 84, type: "dofollow" }
-          ].take(rand(2..4))
-
+          internal_count = links.count { |link| link[:type] == "internal" }
+          external_count = links.length - internal_count
           render json: {
-            domain: clean_domain,
-            total_backlinks_count: total_backlinks,
-            referring_domains_count: referring_domains,
-            dofollow_ratio: "#{dofollow_percentage}%",
-            nofollow_ratio: "#{nofollow_percentage}%",
-            top_backlinks: top_links
+            domain: host,
+            page_title: doc.at("title")&.text&.strip.to_s,
+            scanned_page: URI.join(url, "/").to_s,
+            links_scanned: links.length,
+            internal_links_count: internal_count,
+            external_links_count: external_count,
+            links: links,
+            note: "This examines links found on the submitted homepage. It does not claim to discover third-party backlinks."
           }
-
-        rescue => e
-          render json: { error: "Backlink processing failed: #{e.message}" }, status: :unprocessable_entity
+        rescue PublicHtmlFetcher::UnsafeUrl => e
+          render json: { error: e.message }, status: :bad_request
+        rescue PublicHtmlFetcher::FetchError
+          render json: { error: "Could not fetch this public homepage as HTML. Check the domain and try again." }, status: :unprocessable_entity
         end
-      end
-
-      private
-
-      # Generates static baseline metrics unique to the domain length string
-      def calculate_simulated_backlinks(domain_name)
-        base_seed = domain_name.length * 142
-        (base_seed + rand(50..4500))
       end
     end
   end
