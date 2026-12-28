@@ -12,7 +12,7 @@ export default function Landing({ isLoggedIn }) {
             Analyze Your Website's SEO in <span>Seconds</span>
           </h1>
           <p className="hero-subtitle">
-            Get free SEO insights, keyword analysis, backlink data, and competitor intelligence.
+            Run technical page audits, explore homepage links, compare on-page signals, and discover keyword ideas from autocomplete.
             No credit card required.
           </p>
           <div className="hero-buttons">
@@ -43,21 +43,21 @@ export default function Landing({ isLoggedIn }) {
           <FeatureCard
             icon={<Shield size={32} />}
             title="Site Auditor"
-            description="Analyze title, meta description, headings, images, page speed, and SSL security"
+            description="Review page title, meta description, headings, image alt text, and content length"
           />
           <FeatureCard
             icon={<TrendingUp size={32} />}
-            title="Keyword Analyzer"
-            description="Get search volume, keyword difficulty, related keywords, and CPC estimates"
+            title="Keyword Ideas"
+            description="Discover Google autocomplete keyword ideas without invented volume or CPC numbers"
           />
           <FeatureCard
             icon={<Link2 size={32} />}
-            title="Backlink Checker"
-            description="Discover backlinks, referring domains, and domain authority scores"
+            title="Homepage Link Explorer"
+            description="See real internal and external links on a public homepage"
           />
           <FeatureCard
             icon={<Zap size={32} />}
-            title="Competitor Analysis"
+            title="Competitor Comparison"
             description="Compare your site against competitors side-by-side with full metrics"
           />
         </div>
@@ -76,7 +76,7 @@ export default function Landing({ isLoggedIn }) {
       {/* CTA Section */}
       <section className="cta-section">
         <h2>Ready to Improve Your SEO?</h2>
-        <p>Join thousands of marketers and developers using SEOScope.</p>
+        <p>Start with open-source technical SEO checks and evidence-based results.</p>
         {!isLoggedIn && (
           <Link to="/register" className="btn btn-primary btn-large">
             Start Free Analysis <ArrowRight size={20} />
