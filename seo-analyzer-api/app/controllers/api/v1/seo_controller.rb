@@ -11,7 +11,7 @@ module Api
           raise URI::InvalidURIError unless uri.is_a?(URI::HTTP) || uri.is_a?(URI::HTTPS)
           
           start_time = Time.now
-          response = HTTParty.get(url, timeout: 10, follow_redirects: true)
+          response = PublicHtmlFetcher.fetch(url, timeout: 10)
           load_time = (Time.now - start_time).round(2)
           
           # Validate response
@@ -52,11 +52,14 @@ module Api
           # Return the saved audit record back to your React app
           render json: audit, status: :created
 
-        rescue URI::InvalidURIError
-          render json: { error: "Invalid URL format" }, status: :bad_request
+        rescue PublicHtmlFetcher::UnsafeUrl => e
+          render json: { error: e.message }, status: :bad_request
+        rescue PublicHtmlFetcher::FetchError => e
+          log_analysis_error(url, e.message)
+          render json: { error: e.message }, status: :unprocessable_entity
         rescue => e
           log_analysis_error(url, e.message)
-          render json: { error: "Could not analyze URL: #{e.message}" }, status: :unprocessable_entity
+          render json: { error: "Could not analyze this website." }, status: :unprocessable_entity
         end
       end
 
