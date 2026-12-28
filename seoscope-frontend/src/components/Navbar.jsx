@@ -76,7 +76,7 @@ export default function Navbar({ isLoggedIn, onLogout, onCollapseChange }) {
               <li className="nav-item">
                 <Link to="/backlinks" className="nav-link" onClick={() => setIsOpen(false)}>
                   <Link2 size={20} />
-                  <span>Backlinks</span>
+                  <span>Link Explorer</span>
                 </Link>
               </li>
               <li className="nav-item">
