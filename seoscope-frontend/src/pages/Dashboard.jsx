@@ -46,7 +46,7 @@ export default function Dashboard({ token }) {
     {error && <div className="alert alert-error">{error}</div>}
     <div className="dashboard-grid">
       <div className="chart-card full-width">
-        <h3>📊 SEO score trend from saved audits</h3>
+        <h3>📊 SEO score trend from saved audits</h3><p>Scores are on-page heuristics; response time is measured by the API host, not a browser performance test.</p>
         {trend.length > 1 ? <ResponsiveContainer width="100%" height={300}>
           <LineChart data={trend}><CartesianGrid strokeDasharray="3 3" stroke="#e9ecef" /><XAxis dataKey="date" /><YAxis domain={[0, 100]} /><Tooltip /><Line type="monotone" dataKey="score" stroke="#667eea" strokeWidth={2} dot={{ r: 4 }} name="Average audit score" /></LineChart>
         </ResponsiveContainer> : <p>{projects.length ? 'Run another audit to see a score trend.' : 'Your trend appears after you save multiple real site audits.'}</p>}
