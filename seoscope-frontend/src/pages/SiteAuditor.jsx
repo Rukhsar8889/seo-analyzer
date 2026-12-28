@@ -41,7 +41,7 @@ export default function SiteAuditor({ token }) {
     <div className="page-container">
       <div className="page-header">
         <h1>🔍 Site Auditor</h1>
-        <p>Analyze any website and get detailed SEO recommendations</p>
+        <p>Review page content and technical basics. The score is a transparent on-page heuristic, not a Google ranking score.</p>
       </div>
 
       <form onSubmit={handleAnalyze} className="auditor-form">
@@ -87,7 +87,7 @@ export default function SiteAuditor({ token }) {
             <MetricCard title="Total Images" value={results.images_count} />
             <MetricCard title="Images Without Alt" value={results.images_without_alt} warning={results.images_without_alt > 0} />
             <MetricCard title="Word Count" value={results.word_count} />
-            <MetricCard title="Page Load Time" value={`${results.load_time}s`} />
+            <MetricCard title="HTML Response Time" value={`${results.load_time}s`} />
           </div>
 
           {results.recommendations && results.recommendations.length > 0 && (
