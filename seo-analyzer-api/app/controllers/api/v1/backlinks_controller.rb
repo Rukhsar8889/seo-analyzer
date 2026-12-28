@@ -1,6 +1,8 @@
 module Api
   module V1
     class BacklinksController < ApplicationController
+      before_action :authenticate_user!
+
       def check
         domain = params[:domain].to_s.strip
         return render json: { error: "Enter a website domain." }, status: :bad_request if domain.blank?
