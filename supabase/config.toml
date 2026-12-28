@@ -1,0 +1,4 @@
+project_id = "fgqyfhgvigrmzaplnbrt"
+
+[functions.seo-analyzer]
+verify_jwt = true

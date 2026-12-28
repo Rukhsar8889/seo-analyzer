@@ -1,9 +1,7 @@
 import { useState } from 'react'
-import axios from 'axios'
+import { apiRequest } from '../lib/api'
 import { AlertCircle, Loader, ExternalLink, Link2 } from 'lucide-react'
 import './BacklinkChecker.css'
-
-const API_BASE = import.meta.env.VITE_API_BASE_URL || '/api/v1'
 
 export default function BacklinkChecker({ token }) {
   const [domain, setDomain] = useState('')
@@ -14,7 +12,7 @@ export default function BacklinkChecker({ token }) {
   const handleCheck = async event => {
     event.preventDefault(); setError(''); setResults(null); setLoading(true)
     try {
-      const response = await axios.post(`${API_BASE}/backlinks/check`, { domain: domain.trim() }, { headers: { Authorization: `Bearer ${token}` } })
+      const response = await apiRequest('backlinks', { method: 'POST', body: { domain: domain.trim() }, token })
       setResults(response.data)
     } catch (e) { setError(e.response?.data?.error || 'Could not inspect homepage links.') }
     finally { setLoading(false) }

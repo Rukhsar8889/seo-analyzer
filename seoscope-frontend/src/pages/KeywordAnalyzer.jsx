@@ -1,9 +1,7 @@
 import { useState } from 'react'
-import axios from 'axios'
+import { apiRequest } from '../lib/api'
 import { AlertCircle, Loader } from 'lucide-react'
 import './KeywordAnalyzer.css'
-
-const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000/api/v1'
 
 export default function KeywordAnalyzer({ token }) {
   const [keyword, setKeyword] = useState('')
@@ -19,12 +17,7 @@ export default function KeywordAnalyzer({ token }) {
     setLoading(true)
 
     try {
-      const response = await axios.post(`${API_BASE}/keywords/analyze`, {
-        keyword: keyword.trim(),
-        country
-      }, {
-        headers: { Authorization: `Bearer ${token}` }
-      })
+      const response = await apiRequest('keywords', { method: 'POST', body: { keyword: keyword.trim(), country }, token })
 
       setResults(response.data)
     } catch (err) {

@@ -1,10 +1,8 @@
 import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
-import axios from 'axios'
+import { signUp } from '../lib/auth'
 import { User, Mail, Lock, AlertCircle, CheckCircle } from 'lucide-react'
 import './Auth.css'
-
-const API_BASE = import.meta.env.VITE_API_BASE_URL || '/api/v1'
 
 export default function Register({ onLogin }) {
   const [name, setName] = useState('')
@@ -12,6 +10,7 @@ export default function Register({ onLogin }) {
   const [password, setPassword] = useState('')
   const [passwordConfirm, setPasswordConfirm] = useState('')
   const [error, setError] = useState('')
+  const [success, setSuccess] = useState('')
   const [loading, setLoading] = useState(false)
   const navigate = useNavigate()
 
@@ -32,19 +31,15 @@ export default function Register({ onLogin }) {
     setLoading(true)
 
     try {
-      const response = await axios.post(`${API_BASE}/auth/register`, {
-        name,
-        email,
-        password,
-        password_confirmation: passwordConfirm
-      })
-
-      if (response.data.token) {
-        onLogin(response.data.token)
+      const session = await signUp(name, email, password)
+      if (session?.access_token) {
+        onLogin(session)
         navigate('/dashboard')
+      } else {
+        setSuccess('Account created. Check your email to confirm your address, then sign in.')
       }
     } catch (err) {
-      setError(err.response?.data?.errors?.[0] || 'Registration failed. Please try again.')
+      setError(err.message || 'Registration failed. Please try again.')
     } finally {
       setLoading(false)
     }
@@ -58,6 +53,7 @@ export default function Register({ onLogin }) {
           <p>Join SEOScope and start analyzing your website</p>
         </div>
 
+        {success && <div className="alert alert-success">{success}</div>}
         {error && (
           <div className="alert alert-error">
             <AlertCircle size={20} />

@@ -1,11 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
-import axios from 'axios'
+import { apiRequest } from '../lib/api'
 import { Link } from 'react-router-dom'
 import { BarChart3, TrendingUp, LinkIcon, Search, ArrowRight, Loader } from 'lucide-react'
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
 import './Dashboard.css'
-
-const API_BASE = import.meta.env.VITE_API_BASE_URL || '/api/v1'
 
 export default function Dashboard({ token }) {
   const [projects, setProjects] = useState([])
@@ -14,7 +12,7 @@ export default function Dashboard({ token }) {
 
   useEffect(() => {
     let active = true
-    axios.get(`${API_BASE}/seo/audits`, { headers: { Authorization: `Bearer ${token}` } })
+    apiRequest('audits', { method: 'GET', token })
       .then(response => { if (active) setProjects(Array.isArray(response.data) ? response.data : []) })
       .catch(err => { if (active) setError(err.response?.data?.error || 'Could not load audit history.') })
       .finally(() => { if (active) setLoading(false) })

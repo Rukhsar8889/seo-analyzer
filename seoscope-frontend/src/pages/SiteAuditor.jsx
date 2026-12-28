@@ -1,9 +1,7 @@
 import { useState } from 'react'
-import axios from 'axios'
+import { apiRequest } from '../lib/api'
 import { AlertCircle, Loader, Check, X } from 'lucide-react'
 import './SiteAuditor.css'
-
-const API_BASE = import.meta.env.VITE_API_BASE_URL || '/api/v1'
 
 export default function SiteAuditor({ token }) {
   const [url, setUrl] = useState('')
@@ -24,10 +22,7 @@ export default function SiteAuditor({ token }) {
         cleanUrl = 'https://' + cleanUrl
       }
 
-      const response = await axios.get(`${API_BASE}/seo/analyze`, {
-        params: { url: cleanUrl },
-        headers: { Authorization: `Bearer ${token}` }
-      })
+      const response = await apiRequest('analyze', { method: 'POST', body: { url: cleanUrl }, token })
 
       setResults(response.data)
     } catch (err) {

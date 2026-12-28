@@ -1,9 +1,7 @@
 import { useState } from 'react'
-import axios from 'axios'
+import { apiRequest } from '../lib/api'
 import { AlertCircle, Loader, Trophy } from 'lucide-react'
 import './CompetitorComparison.css'
-
-const API_BASE = import.meta.env.VITE_API_BASE_URL || '/api/v1'
 
 export default function CompetitorComparison({ token }) {
   const [urlA, setUrlA] = useState('')
@@ -29,12 +27,7 @@ export default function CompetitorComparison({ token }) {
         cleanUrlB = 'https://' + cleanUrlB
       }
 
-      const response = await axios.post(`${API_BASE}/competitors/compare`, {
-        url_a: cleanUrlA,
-        url_b: cleanUrlB
-      }, {
-        headers: { Authorization: `Bearer ${token}` }
-      })
+      const response = await apiRequest('competitors', { method: 'POST', body: { url_a: cleanUrlA, url_b: cleanUrlB }, token })
 
       setResults(response.data)
     } catch (err) {
