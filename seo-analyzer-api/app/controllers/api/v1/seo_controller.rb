@@ -56,8 +56,8 @@ module Api
           # Log the analysis activity
           log_analysis_activity(audit, url, score, load_time)
 
-          # Return the saved audit record back to your React app
-          render json: audit, status: :created
+          # Return the saved audit record and disclose what the score measures.
+          render json: audit.as_json.merge(scoring_note: "This is an on-page heuristic, not a Google ranking score. Response time measures the HTML fetch from this API host."), status: :created
 
         rescue PublicHtmlFetcher::UnsafeUrl => e
           render json: { error: e.message }, status: :bad_request
