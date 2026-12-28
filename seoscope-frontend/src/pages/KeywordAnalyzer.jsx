@@ -20,7 +20,7 @@ export default function KeywordAnalyzer({ token }) {
     try {
       const rows = parseCsv(await file.text())
       if (rows.length < 2) throw new Error('The CSV has no data rows.')
-      const headers = rows[0].map(value => value.trim().toLowerCase().replace(/^\\uFEFF/, ''))
+      const headers = rows[0].map(value => value.trim().replace(/^\uFEFF/, '').toLowerCase())
       const find = (...names) => headers.findIndex(header => names.includes(header))
       const queryIndex = find('query', 'top queries', 'keyword')
       const clicksIndex = find('clicks')
@@ -175,9 +175,9 @@ function parseCsv(text) {
       else field += char
     } else if (char === '"') quoted = true
     else if (char === ',') { row.push(field); field = '' }
-    else if (char === '\\n') { row.push(field.replace(/\\r$/, '')); rows.push(row); row = []; field = '' }
+    else if (char === '\n') { row.push(field.replace(/\r$/, '')); rows.push(row); row = []; field = '' }
     else field += char
   }
-  if (field.length || row.length) { row.push(field.replace(/\\r$/, '')); rows.push(row) }
+  if (field.length || row.length) { row.push(field.replace(/\r$/, '')); rows.push(row) }
   return rows.filter(values => values.some(value => value.trim()))
 }
