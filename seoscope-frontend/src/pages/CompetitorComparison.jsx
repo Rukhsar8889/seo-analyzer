@@ -3,7 +3,7 @@ import axios from 'axios'
 import { AlertCircle, Loader, Trophy } from 'lucide-react'
 import './CompetitorComparison.css'
 
-const API_BASE = 'http://localhost:3000/api/v1'
+const API_BASE = import.meta.env.VITE_API_BASE_URL || '/api/v1'
 
 export default function CompetitorComparison({ token }) {
   const [urlA, setUrlA] = useState('')
