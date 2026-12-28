@@ -6,12 +6,12 @@ module Api
       def check
         domain = params[:domain].to_s.strip
         return render json: { error: "Enter a website domain." }, status: :bad_request if domain.blank?
-        url = domain.match?(%r{\\Ahttps?://}i) ? domain : "https://#{domain}"
+        url = domain.match?(%r{\Ahttps?://}i) ? domain : "https://#{domain}"
 
         begin
           response = PublicHtmlFetcher.fetch(url, timeout: 10)
           doc = Nokogiri::HTML(response.body)
-          host = URI.parse(url).host.downcase.sub(/\\Awww\\./, "")
+          host = URI.parse(url).host.downcase.sub(/\Awww\./, "")
           links = doc.css("a[href]").filter_map do |anchor|
             href = anchor["href"].to_s.strip
             next if href.blank? || href.start_with?("#", "javascript:", "mailto:", "tel:")
@@ -19,8 +19,8 @@ module Api
             next unless absolute
             parsed = URI.parse(absolute)
             next unless %w[http https].include?(parsed.scheme)
-            text = anchor.text.to_s.gsub(/\\s+/, " ").strip
-            internal = parsed.host.to_s.downcase.sub(/\\Awww\\./, "") == host
+            text = anchor.text.to_s.gsub(/\s+/, " ").strip
+            internal = parsed.host.to_s.downcase.sub(/\Awww\./, "") == host
             { url: absolute, anchor_text: text, type: internal ? "internal" : "external" }
           rescue URI::InvalidURIError
             next
