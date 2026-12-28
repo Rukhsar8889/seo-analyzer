@@ -1,6 +1,8 @@
 module Api
   module V1
     class CompetitorsController < ApplicationController
+      before_action :authenticate_user!
+
       def compare
         url_a = params[:url_a].to_s.strip
         url_b = params[:url_b].to_s.strip
