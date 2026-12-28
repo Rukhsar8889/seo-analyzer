@@ -6,17 +6,17 @@ const STORAGE_KEY = 'seoscope-content-drafts-v1'
 const readDrafts = () => { try { const value = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); return Array.isArray(value) ? value : [] } catch { return [] } }
 
 export default function ContentStudio() {
+  const [initialDraft] = useState(() => readDrafts()[0] || {})
   const [drafts, setDrafts] = useState(readDrafts)
-  const [activeId, setActiveId] = useState(drafts[0]?.id || null)
-  const [topic, setTopic] = useState('')
-  const [keyword, setKeyword] = useState('')
-  const [audience, setAudience] = useState('')
-  const [intent, setIntent] = useState('informational')
-  const [outline, setOutline] = useState([])
-  const [title, setTitle] = useState('')
-  const [description, setDescription] = useState('')
-  const [body, setBody] = useState('')
-  const activeDraft = drafts.find(item => item.id === activeId)
+  const [activeId, setActiveId] = useState(initialDraft.id || null)
+  const [topic, setTopic] = useState(initialDraft.topic || '')
+  const [keyword, setKeyword] = useState(initialDraft.keyword || '')
+  const [audience, setAudience] = useState(initialDraft.audience || '')
+  const [intent, setIntent] = useState(initialDraft.intent || 'informational')
+  const [outline, setOutline] = useState(initialDraft.outline || [])
+  const [title, setTitle] = useState(initialDraft.title || '')
+  const [description, setDescription] = useState(initialDraft.description || '')
+  const [body, setBody] = useState(initialDraft.body || '')
 
   const wordCount = useMemo(() => body.trim().split(/\s+/).filter(Boolean).length, [body])
   const keywordCount = useMemo(() => {
