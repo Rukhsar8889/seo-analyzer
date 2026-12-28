@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import axios from 'axios'
-import { AlertCircle, Loader, TrendingUp } from 'lucide-react'
+import { AlertCircle, Loader } from 'lucide-react'
 import './KeywordAnalyzer.css'
 
-const API_BASE = 'http://localhost:3000/api/v1'
+const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000/api/v1'
 
 export default function KeywordAnalyzer({ token }) {
   const [keyword, setKeyword] = useState('')
@@ -38,7 +38,7 @@ export default function KeywordAnalyzer({ token }) {
     <div className="page-container">
       <div className="page-header">
         <h1>📊 Keyword Analyzer</h1>
-        <p>Discover keyword opportunities and search trends</p>
+        <p>Find keyword ideas from autocomplete. Volume, difficulty, and CPC require a verified data provider.</p>
       </div>
 
       <form onSubmit={handleAnalyze} className="auditor-form">
@@ -96,27 +96,18 @@ export default function KeywordAnalyzer({ token }) {
 
           {results.suggestions && results.suggestions.length > 0 && (
             <div className="keywords-table-wrapper">
-              <h3>📈 Related Keywords</h3>
+              <h3>📈 Related keyword ideas</h3>
+              <p>Suggestions only. Search volume, competition, and CPC are not estimated.</p>
               <table className="keywords-table">
                 <thead>
                   <tr>
-                    <th>Keyword</th>
-                    <th>Search Volume</th>
-                    <th>Difficulty</th>
-                    <th>Est. CPC</th>
+                    <th>Keyword idea</th>
                   </tr>
                 </thead>
                 <tbody>
                   {results.suggestions.map((item, idx) => (
                     <tr key={idx}>
                       <td className="keyword-cell">{item.keyword}</td>
-                      <td>{item.search_volume}</td>
-                      <td>
-                        <span className={`difficulty-badge ${getDifficultyClass(item.difficulty)}`}>
-                          {item.difficulty}
-                        </span>
-                      </td>
-                      <td>{item.cpc}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -136,9 +127,3 @@ export default function KeywordAnalyzer({ token }) {
   )
 }
 
-function getDifficultyClass(difficulty) {
-  const value = parseInt(difficulty)
-  if (value < 30) return 'easy'
-  if (value < 60) return 'medium'
-  return 'hard'
-}
