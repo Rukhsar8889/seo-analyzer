@@ -3,7 +3,6 @@ class ActivityLog < ApplicationRecord
   
   validates :action, presence: true
   validates :entity_type, presence: true
-  validates :entity_id, presence: true
   
   scope :recent, -> { order(created_at: :desc) }
   scope :for_user, ->(user) { where(user: user) }
