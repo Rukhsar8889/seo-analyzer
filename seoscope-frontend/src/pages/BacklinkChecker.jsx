@@ -19,7 +19,7 @@ export default function BacklinkChecker({ token }) {
   }
 
   return <div className="page-container">
-    <div className="page-header"><h1><Link2 size={25} /> Homepage Link Explorer</h1><p>Inspect real internal and external links found on a public homepage. This does not estimate a site's backlink profile.</p></div>
+    <div className="page-header"><h1><Link2 size={25} /> Outbound Link Inspector</h1><p>Inspect links published on a homepage, including their rel attributes. This does not discover backlinks pointing to that website.</p></div>
     <form onSubmit={handleCheck} className="auditor-form"><div className="input-group">
       <input type="text" placeholder="example.com" value={domain} onChange={e => setDomain(e.target.value)} disabled={loading} required />
       <button type="submit" disabled={loading} className="btn btn-primary">{loading ? <Loader size={18} className="spin" /> : 'Inspect links'}</button>
@@ -29,12 +29,14 @@ export default function BacklinkChecker({ token }) {
       <div className="page-header"><h2>{results.page_title || results.domain}</h2><p>Homepage scan · {results.links_scanned} unique links found</p></div>
       <div className="backlinks-stats">
         <StatCard title="Internal links" value={results.internal_links_count} subtitle="Same website" />
-        <StatCard title="External links" value={results.external_links_count} subtitle="Other websites" />
+        <StatCard title="External links" value={results.external_links_count} subtitle="Links to other websites" />
+        <StatCard title="External dofollow" value={results.dofollow_external_count ?? 0} subtitle="No nofollow, sponsored, or UGC rel" />
       </div>
       <p className="text-muted">{results.note}</p>
       <div className="backlinks-list"><h3>Links found on homepage</h3>
         {results.links.length ? <div className="backlinks-items">{results.links.map((link, index) => <div key={link.url} className="backlink-item">
-          <span className={`type-badge ${link.type === 'internal' ? 'dofollow' : 'nofollow'}`}>{link.type}</span>
+          <span className="type-badge">{link.type}</span>
+          <span className={`type-badge ${link.follow_type === 'dofollow' ? 'dofollow' : 'nofollow'}`}>{link.follow_type}</span>
           <div className="backlink-anchor">{link.anchor_text || '(empty anchor text)'}</div>
           <a href={link.url} target="_blank" rel="noopener noreferrer" className="backlink-url">{link.url} <ExternalLink size={14} /></a>
         </div>)}</div> : <p>No standard web links were found on the homepage.</p>}
