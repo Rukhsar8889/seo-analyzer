@@ -31,7 +31,7 @@ export default function KeywordAnalyzer({ token }) {
     <div className="page-container">
       <div className="page-header">
         <h1>📊 Keyword Analyzer</h1>
-        <p>Find keyword ideas from autocomplete. Volume, difficulty, and CPC require a verified data provider.</p>
+        <p>Expand a seed into autocomplete ideas using question, comparison, audience, and cost modifiers. Volume and CPC are not estimated.</p>
       </div>
 
       <form onSubmit={handleAnalyze} className="auditor-form">
@@ -94,13 +94,13 @@ export default function KeywordAnalyzer({ token }) {
               <table className="keywords-table">
                 <thead>
                   <tr>
-                    <th>Keyword idea</th>
+                    <th>Keyword idea</th>\n                    <th>Suggested from</th>
                   </tr>
                 </thead>
                 <tbody>
                   {results.suggestions.map((item, idx) => (
                     <tr key={idx}>
-                      <td className="keyword-cell">{item.keyword}</td>
+                      <td className="keyword-cell">{item.keyword}</td>\n                      <td>{item.seed_query || results.target_keyword}</td>
                     </tr>
                   ))}
                 </tbody>
