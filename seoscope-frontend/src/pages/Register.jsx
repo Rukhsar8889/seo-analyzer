@@ -4,7 +4,7 @@ import axios from 'axios'
 import { User, Mail, Lock, AlertCircle, CheckCircle } from 'lucide-react'
 import './Auth.css'
 
-const API_BASE = 'http://localhost:3000/api/v1'
+const API_BASE = import.meta.env.VITE_API_BASE_URL || '/api/v1'
 
 export default function Register({ onLogin }) {
   const [name, setName] = useState('')
