@@ -1,6 +1,8 @@
 module Api
   module V1
     class KeywordsController < ApplicationController
+      before_action :authenticate_user!
+
       SUPPORTED_COUNTRIES = %w[us uk in au ca de fr].freeze
       MAX_KEYWORD_LENGTH = 120
 
